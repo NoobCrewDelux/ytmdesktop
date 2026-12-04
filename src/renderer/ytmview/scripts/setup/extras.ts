@@ -536,13 +536,22 @@ export async function createAdditionalPlayerBarControls() {
     }
   });
 
+  // Performance: this runs on every store dispatch, so skip work unless the menu or toggle states changed
+  let playerBarElement: any = null;
+  let lastMenu: unknown = undefined;
+  let lastToggleStates: unknown = undefined;
   ytmStore.subscribe(() => {
     const state = ytmStore.getState();
 
     // Update library button for current data
-    const currentMenu = (
-      document.querySelector("ytmusic-app-layout>ytmusic-player-bar") as any
-    )?.getMenuRenderer();
+    if (!playerBarElement || !playerBarElement.isConnected) {
+      playerBarElement = document.querySelector("ytmusic-app-layout>ytmusic-player-bar");
+    }
+    const currentMenu = playerBarElement?.getMenuRenderer();
+    if (currentMenu === lastMenu && state.toggleStates === lastToggleStates) return;
+    lastMenu = currentMenu;
+    lastToggleStates = state.toggleStates;
+
     if (currentMenu) {
       if (playlistButton.classList.contains("hidden")) {
         playlistButton.classList.remove("hidden");
@@ -864,8 +873,16 @@ export async function addTimedLyrics() {
     }
   }
 
+  // Performance: without this guard every store dispatch while the lyrics tab is open would rebuild the
+  // lyrics DOM and snap the scroll position, which fights the user's own scrolling
+  let lastPlayerPage: unknown = undefined;
+  let lastPlayerResponse: unknown = undefined;
   ytmStore.subscribe(async () => {
     const state = ytmStore.getState();
+    if (state.playerPage === lastPlayerPage && state.player?.playerResponse === lastPlayerResponse) return;
+    lastPlayerPage = state.playerPage;
+    lastPlayerResponse = state.player?.playerResponse;
+
     if (state.playerPage && state.playerPage.playerPageTabs) {
       let lyricsTab = -1;
       for (let i = 0; i < state.playerPage.playerPageTabs.length; i++) {
@@ -878,6 +895,8 @@ export async function addTimedLyrics() {
           break;
         }
       }
+
+      if (lyricsTab === -1) return;
 
       const lyricBrowseId =
         state.playerPage.playerPageTabs[lyricsTab].tabRenderer.endpoint

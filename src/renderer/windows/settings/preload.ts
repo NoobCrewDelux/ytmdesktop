@@ -6,6 +6,7 @@ import Store from "../../store-ipc/store";
 import { MemoryStoreSchema, StoreSchema } from "~shared/store/schema";
 import MemoryStore from "../../store-ipc/memory-store";
 import { WindowsEventArguments } from "~shared/types";
+import { LikedSongsMode, PlaylistPrivacy, SpotifyImportNotFound, SpotifyImportSnapshot } from "~shared/spotifyimport/types";
 
 const store = new Store<StoreSchema>();
 const memoryStore = new MemoryStore<MemoryStoreSchema>();
@@ -52,6 +53,24 @@ contextBridge.exposeInMainWorld("ytmd", {
   getTrueFilePath: (file: File) => webUtils.getPathForFile(file),
 
   lastFMStepAuthenticate: () => ipcRenderer.send("lastfm:authenticate"),
+
+  spotifyImport: {
+    subscribe: (callback: (snapshot: SpotifyImportSnapshot) => void) => {
+      ipcRenderer.on("spotifyImport:state", (_event, snapshot: SpotifyImportSnapshot) => callback(snapshot));
+      ipcRenderer.send("spotifyImport:subscribe");
+    },
+    connectSpotify: () => ipcRenderer.invoke("spotifyImport:connectSpotify"),
+    cancelConnect: () => ipcRenderer.invoke("spotifyImport:cancelConnect"),
+    loadBackup: (file: File) => ipcRenderer.invoke("spotifyImport:loadBackup", webUtils.getPathForFile(file)),
+    setSelection: (ids: string[]) => ipcRenderer.invoke("spotifyImport:setSelection", [...ids]),
+    setOptions: (privacy: PlaylistPrivacy, likedSongsMode: LikedSongsMode) => ipcRenderer.invoke("spotifyImport:setOptions", privacy, likedSongsMode),
+    start: () => ipcRenderer.invoke("spotifyImport:start"),
+    pause: () => ipcRenderer.invoke("spotifyImport:pause"),
+    startOver: () => ipcRenderer.invoke("spotifyImport:startOver"),
+    retryNotFound: () => ipcRenderer.invoke("spotifyImport:retryNotFound"),
+    getNotFound: (): Promise<SpotifyImportNotFound[]> => ipcRenderer.invoke("spotifyImport:getNotFound"),
+    openSearch: (query: string) => ipcRenderer.invoke("spotifyImport:openSearch", query)
+  },
 
   processVersions: { electron: process.versions.electron, chrome: process.versions.chrome }
 });

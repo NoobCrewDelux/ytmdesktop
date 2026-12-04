@@ -13,9 +13,27 @@ export class YTMHook {
     const self = this;
 
     // This hook is designed to capture addProvider calls which contain the dependency injection into elements within YTM
+    //
+    // Performance: YTM calls Map.prototype.set constantly (rendering, scrolling, list virtualization), so the wrapper is only
+    // installed until both providers have been registered. After that the native implementation is restored.
     const mapSet = Map.prototype.set;
+    const descriptor = Object.getOwnPropertyDescriptor(Map.prototype, "set")!;
+    let foundPlayerController = false;
+    let foundStateStore = false;
+    const restoreIfDone = () => {
+      if (foundPlayerController && foundStateStore) {
+        Object.defineProperty(Map.prototype, "set", descriptor);
+      }
+    };
     Object.defineProperty(Map.prototype, "set", {
+      configurable: true,
+      writable: true,
       value: function (key, value) {
+        // Fast path: injection tokens are objects/functions, never primitives
+        if (key === null || (typeof key !== "object" && typeof key !== "function")) {
+          return mapSet.call(this, key, value);
+        }
+
         if (key.name && key.name === "PLAYER_CONTROLLER_TOKEN") {
           if (value.useClass) {
             const OriginalClass = value.useClass;
@@ -24,6 +42,8 @@ export class YTMHook {
               construct(target, args, newTarget) {
                 const instance = Reflect.construct(target, args, newTarget);
                 self._ytmPlayerController = instance;
+                foundPlayerController = true;
+                restoreIfDone();
                 return instance;
               },
               get(target, prop, receiver) {
@@ -41,6 +61,8 @@ export class YTMHook {
               apply(target, thisArg, args) {
                 const instance = Reflect.apply(target, thisArg, args);
                 self._ytmStateStore = instance;
+                foundStateStore = true;
+                restoreIfDone();
                 return instance;
               }
             });
@@ -61,7 +83,7 @@ export class YTMHook {
           resolve();
           clearInterval(interval);
         }
-      });
+      }, 25);
     });
   }
 }

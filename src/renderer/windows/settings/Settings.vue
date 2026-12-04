@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import KeybindInput from "../../components/KeybindInput.vue";
 import YTMDSetting from "../../components/YTMDSetting.vue";
+import SpotifyImport from "./SpotifyImport.vue";
 import { StoreSchema, TrayIconStyle } from "~shared/store/schema";
 import { AuthToken } from "~shared/integrations/companion-server/types";
 import logo from "~assets/icons/ytmd.png";
@@ -309,6 +310,12 @@ function stepLastFMAuth() {
           @click="changeTab(5)"
         >
           <span class="material-symbols-outlined">keyboard</span>Shortcuts
+        </li>
+        <li
+          :class="{ active: currentTab === 6 }"
+          @click="changeTab(6)"
+        >
+          <span class="material-symbols-outlined">playlist_add</span>Import
         </li>
         <span class="push" />
         <li
@@ -764,6 +771,8 @@ function stepLastFMAuth() {
             />
           </div>
         </div>
+
+        <SpotifyImport v-if="currentTab === 6" />
 
         <div
           v-if="currentTab === 99"

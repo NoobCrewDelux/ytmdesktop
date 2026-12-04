@@ -28,6 +28,7 @@ import { MemoryStoreSchema, TrayIconStyle } from "~shared/store/schema";
 import ProtocolManager from "./services/protocolmanager";
 import PlayerStateStore from "./services/playerstatestore";
 import ProtectedAPIManager from "./services/protectedapimanager";
+import SpotifyImport from "./services/spotifyimport";
 import { VideoType } from "~shared/playerstatestore/types";
 
 declare const ALL_WINDOWS_VITE_DEV_SERVER_URL: string;
@@ -52,6 +53,7 @@ serviceCollection.addServices([
   ShortcutManager,
   TaskbarManager,
   ProtocolManager,
+  SpotifyImport,
   // This will always go last as it depends on every service since it's an optional system and integrations can perform work with any service
   IntegrationManager
 ]);

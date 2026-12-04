@@ -3,6 +3,7 @@ import Store from "../store-ipc/store";
 import { StoreSchema, MemoryStoreSchema } from "~shared/store/schema";
 import MemoryStore from "../store-ipc/memory-store";
 import { PlayerState } from "~shared/playerstatestore/types";
+import { LikedSongsMode, PlaylistPrivacy, SpotifyImportNotFound, SpotifyImportSnapshot } from "~shared/spotifyimport/types";
 
 declare global {
   interface Window {
@@ -21,6 +22,20 @@ declare global {
       restartApplication(): void;
       restartApplicationForUpdate(): void;
       getTrueFilePath(file: File): string;
+      spotifyImport: {
+        subscribe(callback: (snapshot: SpotifyImportSnapshot) => void): void;
+        connectSpotify(): Promise<void>;
+        cancelConnect(): Promise<void>;
+        loadBackup(file: File): Promise<void>;
+        setSelection(ids: string[]): Promise<void>;
+        setOptions(privacy: PlaylistPrivacy, likedSongsMode: LikedSongsMode): Promise<void>;
+        start(): Promise<void>;
+        pause(): Promise<void>;
+        startOver(): Promise<void>;
+        retryNotFound(): Promise<void>;
+        getNotFound(): Promise<SpotifyImportNotFound[]>;
+        openSearch(query: string): Promise<void>;
+      };
       processVersions: {
         electron: string;
         chrome: string;

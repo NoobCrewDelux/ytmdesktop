@@ -183,8 +183,36 @@ export default function init() {
       console.error("[ytmd-err(playerApi.onVideoDataChange)]", err);
     }
   });
+  // Performance: YTM dispatches store actions constantly (scrolling, hovering, continuations, player ticks).
+  // Posting the whole queue across processes on every dispatch causes jank, so only send when the slices we
+  // forward actually changed. The store is immutable, so reference comparison is enough.
+  let lastQueue: unknown = undefined;
+  let lastLikeStatus: unknown = undefined;
+  let lastPlayerOverlay: unknown = undefined;
+  let lastVolume: unknown = undefined;
+  let lastMuted: unknown = undefined;
+  let lastAdPlaying: unknown = undefined;
   ytmStore.subscribe(() => {
     try {
+      const state = ytmStore.getState();
+      const playerOverlay = state.playerPage?.playerOverlay;
+      if (
+        state.queue === lastQueue &&
+        state.likeStatus === lastLikeStatus &&
+        playerOverlay === lastPlayerOverlay &&
+        state.player?.volume === lastVolume &&
+        state.player?.muted === lastMuted &&
+        state.player?.adPlaying === lastAdPlaying
+      ) {
+        return;
+      }
+      lastQueue = state.queue;
+      lastLikeStatus = state.likeStatus;
+      lastPlayerOverlay = playerOverlay;
+      lastVolume = state.player?.volume;
+      lastMuted = state.player?.muted;
+      lastAdPlaying = state.player?.adPlaying;
+
       sendStoreState();
     } catch (err) {
       console.error("[ytmd-err(stateStore.subscribe)]", err);

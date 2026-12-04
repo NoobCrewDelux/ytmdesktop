@@ -1,4 +1,22 @@
 # YouTube Music Desktop App
+
+> [!NOTE]
+> **About this fork**
+>
+> This fork of YTMDesktop adds the core of my Spotify to YouTube Music importer and fixes laggy scrolling.
+>
+> **Where the import is:** open **Settings** (the gear icon) and choose **Import** in the sidebar, below Shortcuts.
+>
+> **Changes compared with the original app**
+> - **No expiring sign-in:** the importer works through the YouTube Music page you're already signed in to. A separate login can't expire halfway through, which used to stop imports at about 15% of liked songs.
+> - **Resume after a crash:** progress is saved to disk after every step. If the app crashes, is closed, or loses its connection partway through, **Resume** carries on from where it stopped, without searching again or adding a song twice.
+> - **Match first, then write:** every song is found on YouTube Music before any playlist is created or any song is liked. Searching works even when you're signed out.
+> - **Songs it couldn't find:** they're listed after the import, and clicking one searches for it in the main window.
+> - **Import options:** connect Spotify, or load a backup file. Choose which playlists to import, whether new playlists are private, and whether Liked Songs are liked or copied into a playlist.
+> - **Scrolling fix:** every button on every song row had hidden ripple effects that each got their own GPU layer, about 1,250 on a 160-song playlist. Without those layers, playlist pages scroll at about 170–210 fps instead of 60 on a 240 Hz display, and pauses during scrolling went from about 3.8–5.0 s per 10 s to about 1 s.
+> - **Faster song rows:** YouTube Music measured each row's layout as it appeared. Rows without a podcast badge now skip that measurement.
+> - **Less background work:** the player state is only sent to the app when it changes, and the player bar and lyrics only update when their data changes.
+
 ### Now with a Fresh new Codebase 😉
 
 ![YouTube Music Desktop App](.github/images/readme_main_app.png)
