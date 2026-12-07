@@ -8,7 +8,13 @@ import initRemote from "./setup/remote";
 import initSpotifyImport from "./spotifyimport";
 import initRenderingFixes from "./setup/perf";
 import initPlayCounts from "./setup/playcounts";
-import { addTimedLyrics, createAdditionalPlayerBarControls, hideChromecastButton, overrideHistoryButtonDisplay } from "./setup/extras";
+import {
+  addTimedLyrics,
+  createAdditionalPlayerBarControls,
+  hideChromecastButton,
+  overrideHistoryButtonDisplay,
+  syncVolumeToStore
+} from "./setup/extras";
 
 protectedapimanager.init();
 ytmhook.init();
@@ -79,6 +85,7 @@ window.addEventListener("load", async () => {
     {
       overrideHistoryButtonDisplay();
       hideChromecastButton();
+      syncVolumeToStore();
       createAdditionalPlayerBarControls(); // Sort of broken as of new YTM player bar (10/03/26)
       addTimedLyrics();
 

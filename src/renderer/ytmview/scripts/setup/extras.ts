@@ -11,6 +11,45 @@ export function overrideHistoryButtonDisplay() {
     );
 }
 
+/**
+ * YTM's new player bar draws its volume button (muted, or the speaker) from the state store's volume and muted
+ * values, but the store only changes when the player bar's own volume controls are used. When the player's volume
+ * changes any other way (YTM restoring the saved volume at startup, media keys, the desktop's media controls,
+ * the volume ratio setting), the store keeps its old value: it starts at 0, so the button showed muted while
+ * music was playing.
+ *
+ * The player announces every change, so the store is brought in line with the player at startup and on each one.
+ * Nothing is dispatched when the store already agrees, so this can't feed back into itself.
+ */
+export function syncVolumeToStore() {
+  const playerApi = ytmhook.ytmPlayerController.playerApi;
+  const ytmStore = ytmhook.ytmStateStore.store;
+
+  const sync = (volume: unknown, muted: unknown) => {
+    try {
+      const player = ytmStore.getState().player;
+      if (typeof volume === "number" && player.volume !== volume)
+        ytmStore.dispatch({ type: "SET_VOLUME", payload: volume });
+      if (typeof muted === "boolean" && player.muted !== muted)
+        ytmStore.dispatch({ type: "SET_MUTED", payload: muted });
+    } catch (err) {
+      console.error("[ytmd-err(syncVolumeToStore)]", err);
+    }
+  };
+
+  // Must never stop the extras that are set up after it
+  try {
+    sync(playerApi.getVolume(), playerApi.isMuted());
+    playerApi.addEventListener(
+      "onVolumeChange",
+      (event: { volume?: unknown; muted?: unknown }) =>
+        sync(event?.volume, event?.muted),
+    );
+  } catch (err) {
+    console.error("[ytmd-err(syncVolumeToStore)]", err);
+  }
+}
+
 export async function hideChromecastButton() {
   const ytmStore = ytmhook.ytmStateStore.store;
 
