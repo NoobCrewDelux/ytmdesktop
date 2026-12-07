@@ -7,12 +7,19 @@ import { createNavigationMenuArrows } from "./setup/navigation";
 import initRemote from "./setup/remote";
 import initSpotifyImport from "./spotifyimport";
 import initRenderingFixes from "./setup/perf";
+import initPlayCounts from "./setup/playcounts";
 import { addTimedLyrics, createAdditionalPlayerBarControls, hideChromecastButton, overrideHistoryButtonDisplay } from "./setup/extras";
 
 protectedapimanager.init();
 ytmhook.init();
 // Must run before YTM stamps its first list rows
 initRenderingFixes();
+// Must run before YTM defines its list row and queue item elements
+try {
+  initPlayCounts();
+} catch (error) {
+  console.error("[ytmd-err(playCounts)]", error);
+}
 // Doesn't depend on any YTM hooks, only on ytcfg, so it's available as soon as the page has loaded
 initSpotifyImport();
 

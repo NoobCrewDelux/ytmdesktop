@@ -3,7 +3,7 @@
 > [!NOTE]
 > **About this fork**
 >
-> This fork of YTMDesktop adds the core of my Spotify to YouTube Music importer and fixes laggy scrolling.
+> This fork of YTMDesktop adds the core of my Spotify to YouTube Music importer, shows play counts for every song, and fixes laggy scrolling.
 >
 > **Where the import is:** open **Settings** (the gear icon) and choose **Import** in the sidebar, below Shortcuts.
 >
@@ -13,6 +13,7 @@
 > - **Match first, then write:** every song is found on YouTube Music before any playlist is created or any song is liked. Searching works even when you're signed out.
 > - **Songs it couldn't find:** they're listed after the import, and clicking one searches for it in the main window.
 > - **Import options:** connect Spotify, or load a backup file. Choose which playlists to import, whether new playlists are private, and whether Liked Songs are liked or copied into a playlist.
+> - **Play counts:** every song shows how many times it has been played (or, for videos, viewed), as a short number such as 98.8m; hover it for the exact count. It's in its own column before the duration in playlists, Liked Music, the library and history, after the artist in the queue, and after the year in the player bar. Album, artist, search and home pages already show plays, so they're left as they are. Only songs on screen are looked up, a few at a time, and counts are kept for a day.
 > - **Scrolling fix:** every button on every song row had hidden ripple effects that each got their own GPU layer, about 1,250 on a 160-song playlist. Without those layers, playlist pages scroll at about 170–210 fps instead of 60 on a 240 Hz display, and pauses during scrolling went from about 3.8–5.0 s per 10 s to about 1 s.
 > - **Faster song rows:** YouTube Music measured each row's layout as it appeared. Rows without a podcast badge now skip that measurement.
 > - **Less background work:** the player state is only sent to the app when it changes, and the player bar and lyrics only update when their data changes.
