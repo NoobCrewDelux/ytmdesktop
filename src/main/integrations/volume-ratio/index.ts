@@ -3,6 +3,7 @@ import disableScript from "./script/disable.script?raw";
 import forceUpdateVolume from "./script/forceupdatevolume.script?raw";
 import Integration from "../integration";
 import YTMViewManager from "../../services/ytmviewmanager";
+import { YTMViewStatus } from "~shared/types";
 
 export default class VolumeRatio extends Integration {
   public override name = "VolumeRatio";
@@ -13,38 +14,32 @@ export default class VolumeRatio extends Integration {
   // https://greasyfork.org/en/scripts/397686-youtube-music-fix-volume-ratio
   // Made by: Marco Pfeiffer <git@marco.zone>
 
-  private injected = false;
-  private ytmViewRecreatedListener = () => {
-    this.injected = false;
-    this.onEnabled();
+  // The patch lives in the page, so every page load needs it again: startup, a reload, or the view being recreated.
+  // Each of those ends with the view reporting Ready. The enable script does nothing if the page already has it.
+  private statusChangedListener = () => {
+    if (this.getService(YTMViewManager).status === YTMViewStatus.Ready) this.apply();
   };
 
   public onSetup() {}
 
   public async onEnabled() {
     const ytmViewManager = this.getService(YTMViewManager);
-
-    ytmViewManager.on("view-recreated", this.ytmViewRecreatedListener);
-
-    if (!this.injected) {
-      await ytmViewManager.ready();
-      this.executeYTMScript(enableScript);
-      this.forceUpdateVolume();
-      this.injected = true;
-    }
+    ytmViewManager.on("status-changed", this.statusChangedListener);
+    if (ytmViewManager.status === YTMViewStatus.Ready) this.apply();
   }
 
   public async onDisabled() {
     const ytmViewManager = this.getService(YTMViewManager);
-
-    ytmViewManager.off("view-recreated", this.ytmViewRecreatedListener);
-
-    if (this.injected) {
-      await ytmViewManager.ready();
+    ytmViewManager.off("status-changed", this.statusChangedListener);
+    if (ytmViewManager.status === YTMViewStatus.Ready) {
       this.executeYTMScript(disableScript);
       this.forceUpdateVolume();
-      this.injected = false;
     }
+  }
+
+  private apply() {
+    this.executeYTMScript(enableScript);
+    this.forceUpdateVolume();
   }
 
   private forceUpdateVolume(): void {

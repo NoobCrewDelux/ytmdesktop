@@ -10,5 +10,7 @@
       get: window.HTMLMediaElement_volume.get,
       set: window.HTMLMediaElement_volume.set
     });
+    // So the enable script knows it can apply the curve again
+    delete window.HTMLMediaElement_volume;
   }
 });

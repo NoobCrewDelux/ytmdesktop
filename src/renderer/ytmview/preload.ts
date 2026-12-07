@@ -21,6 +21,12 @@ import scriptsRaw from "./scripts?raw";
 
 const store = new Store<StoreSchema>();
 
+// Scripts sent by integrations (volume ratio, custom CSS, ...). Listened for from the start: the main process sends
+// them as soon as this page reports it's ready, and a listener added after that could miss them.
+ipcRenderer.on("ytmView:executeScript", async (_event, script) => {
+  (await webFrame.executeJavaScript(script))();
+});
+
 let protectedApiBound = false;
 window.addEventListener("message", async event => {
   if (event.data === "ytmd-protected-api-port" && !protectedApiBound) {
@@ -81,10 +87,6 @@ window.addEventListener("message", async event => {
           volumeSlider.classList.remove("ytmd-persist-volume-slider");
         }
       }
-    });
-
-    ipcRenderer.on("ytmView:executeScript", async (_event, script) => {
-      (await webFrame.executeJavaScript(script))();
     });
   }
 
